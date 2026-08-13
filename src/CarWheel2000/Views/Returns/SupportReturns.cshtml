@@ -1,0 +1,11 @@
+@model IReadOnlyList<ReturnCaseVm>
+@{
+    ViewData["Title"] = "Return queue";
+}
+<div class="page-heading"><div><p class="eyebrow">INTERNAL · CUSTOMER CARE</p><h1>Return queue</h1></div><span>@Model.Count open cases</span></div>
+<div class="table-wrap"><table><thead><tr><th>Case</th><th>Order</th><th>Customer</th><th>Reason</th><th>Status</th><th>Decision</th></tr></thead><tbody>
+@foreach (var item in Model)
+{
+    <tr><td>@item.Id</td><td><a href="/orders/@item.OrderId">@item.OrderId</a></td><td>@item.Customer</td><td>@item.Reason</td><td>@item.Status<br /><small>€@item.Refund.ToString("0.00")</small></td><td><form method="post" action="/support/returns/@item.Id/status" class="compact">@Html.AntiForgeryToken()<select name="status"><option>APPROVED</option><option>RECEIVED</option><option>CLOSED</option><option>REJECTED</option></select><input name="refundCents" type="number" value="0" min="0" /><button class="small">Update</button></form></td></tr>
+}
+</tbody></table></div>

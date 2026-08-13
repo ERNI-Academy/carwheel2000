@@ -1,0 +1,48 @@
+@model CarWheel2000.RegionalModules.RegionalModulePageVm
+@{
+    ViewData["Title"] = Model.Title;
+    var regions = Model.Modules.Select(x => x.Region).Distinct().OrderBy(x => x).ToList();
+    var areas = Model.Modules.Select(x => x.BusinessArea).Distinct().OrderBy(x => x).ToList();
+}
+<div class="page-heading">
+    <div><p class="eyebrow">Imported regional estate</p><h1>@Model.Title</h1></div>
+    @if (Model.Role == "Support")
+    {
+        <div class="actions"><a class="button secondary" href="/legacy/modules/runs">Run ledger</a><a class="button secondary" href="/legacy/modules/events">Event ledger</a></div>
+    }
+</div>
+<section class="panel">
+    <form method="get" action="/legacy/modules" class="form-row">
+        <label>Module code or name <input name="q" value="@Model.Query" placeholder="dealer, BCN, claims..." /></label>
+        <label>Region <input name="region" value="@Model.Region" list="regions" /></label>
+        <label>Business area <input name="area" value="@Model.Area" list="areas" /></label>
+        <button>Filter estate</button>
+    </form>
+    <datalist id="regions">@foreach (var region in regions) { <option value="@region"></option> }</datalist>
+    <datalist id="areas">@foreach (var area in areas) { <option value="@area"></option> }</datalist>
+</section>
+@if (Model.Summary != null)
+{
+    <div class="stats report-stats">
+        @foreach (var item in Model.Summary.Take(5)) { <div><span>@item.Key</span><strong>@item.Value</strong></div> }
+    </div>
+}
+<section class="module-grid">
+@foreach (var module in Model.Modules)
+{
+    <article class="wheel-card module-card">
+        <p class="eyebrow">@module.Region / @module.BusinessArea</p>
+        <h2><a href="/legacy/modules/@module.Code">@module.Name</a></h2>
+        <p class="sku">@module.Code · revision @module.Revision</p>
+        <div class="card-foot"><span>@module.Operations operations</span><a href="/legacy/modules/@module.Code">Open module</a></div>
+    </article>
+}
+</section>
+@if (Model.Role == "Support")
+{
+    <section class="panel section-title">
+        <h2>Registry administration</h2>
+        <p>Modules are found by reflection and retained in a static process-wide registry. The cache clear below only clears dashboard projections.</p>
+        <form method="post" action="/legacy/modules/clear-cache">@Html.AntiForgeryToken()<button>Clear dashboard caches</button></form>
+    </section>
+}

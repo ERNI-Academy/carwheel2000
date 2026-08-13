@@ -1,0 +1,17 @@
+@model IReadOnlyList<ReservationVm>
+@{
+    ViewData["Title"] = "My reservations";
+}
+<div class="page-heading"><div><p class="eyebrow">CUSTOMER ACCOUNT</p><h1>My reservations</h1></div><a class="button secondary" href="/catalog">Reserve wheels</a></div>
+@if (Model.Count == 0) { <section class="empty"><h2>No reservations</h2><p>Your reserved stock will appear here.</p></section> }
+@foreach (var reservation in Model)
+{
+    <article class="record">
+        <div><p class="sku">@reservation.Id</p><h2>@reservation.Lines.FirstOrDefault()?.Name</h2><p>@reservation.Lines.Sum(x => x.Quantity) wheels · @reservation.Warehouse</p></div>
+        <div><span class="status">@reservation.Status</span><p>Expires @reservation.ExpiresUtc.ToLocalTime().ToString("HH:mm:ss")</p><strong>€@reservation.Total.ToString("0.00")</strong></div>
+        @if (reservation.Status == "ACTIVE")
+        {
+            <div class="record-actions"><a class="button" href="/checkout/@reservation.Id">Checkout</a><form method="post" action="/reservations/@reservation.Id/cancel">@Html.AntiForgeryToken()<button class="danger">Cancel</button></form></div>
+        }
+    </article>
+}

@@ -1,0 +1,24 @@
+@model IReadOnlyList<CatalogItem>
+@{
+    ViewData["Title"] = "Wheel catalog";
+}
+<div class="page-heading"><div><p class="eyebrow">CATALOG TERMINAL</p><h1>Wheel catalog</h1></div><span>@Model.Count results</span></div>
+<form method="get" action="/catalog" class="filter-bar">
+    <label>Search<input name="q" value="@ViewBag.Query" placeholder="Brand, model, or SKU" /></label>
+    <label>Vehicle make<select name="make"><option value="">Any</option>@foreach (var make in new[] { "Audi", "BMW", "Ford", "Mercedes", "Toyota", "Volkswagen" }) { <option value="@make" selected="@(ViewBag.Make == make)">@make</option> }</select></label>
+    <label>Diameter<select name="diameter"><option value="">Any</option>@for (var size = 16; size <= 20; size++) { <option value="@size" selected="@(ViewBag.Diameter == size)">@size inch</option> }</select></label>
+    <button>Filter</button>
+</form>
+<div class="card-grid">
+@foreach (var wheel in Model)
+{
+    <article class="wheel-card">
+        <div class="wheel-art"><span>@wheel.Diameter″</span></div>
+        <p class="sku">@wheel.Sku</p>
+        <h2><a href="/catalog/@wheel.Sku">@wheel.Brand @wheel.Model</a></h2>
+        <p>@wheel.Width.ToString("0.0")J × @wheel.Diameter · @wheel.BoltPattern</p>
+        <p class="fitment">@wheel.Fitment</p>
+        <div class="card-foot"><strong>€@wheel.Price.ToString("0.00")</strong><span class="stock @(wheel.Available < 5 ? "low" : "")">@wheel.Available available</span></div>
+    </article>
+}
+</div>

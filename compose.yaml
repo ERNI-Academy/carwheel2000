@@ -1,0 +1,17 @@
+services:
+  carwheel:
+    build:
+      context: .
+      target: runtime
+    ports:
+      - "127.0.0.1:${CARWHEEL_PORT:-8080}:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      CARWHEEL_RESERVATION_TTL_SECONDS: 90
+      CARWHEEL_SWEEP_SECONDS: 5
+    volumes:
+      - carwheel-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  carwheel-data:

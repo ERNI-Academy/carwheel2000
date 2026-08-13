@@ -1,0 +1,12 @@
+@model OrderVm
+@{
+    ViewData["Title"] = "Order " + Model.Id;
+}
+<section class="panel">
+    <div class="page-heading"><div><p class="eyebrow">ORDER · @Model.Id</p><h1>@Model.DisplayStatus</h1></div><span class="status">@Model.Status</span></div>
+    <p>Created @Model.CreatedUtc.ToLocalTime().ToString("g") · Payment @Model.PaymentReference</p>
+    @foreach (var line in Model.Lines) { <div class="line"><span>@line.Name × @line.Quantity</span><span>€@((line.UnitPriceCents * line.Quantity) / 100m).ToString("0.00")</span></div> }
+    <div class="line total"><span>Total paid</span><strong>€@Model.Total.ToString("0.00")</strong></div>
+    <p>Confirmation message: <strong>@Model.NotificationStatus</strong></p>
+    <p><a class="button secondary" href="/tracking/@Model.Id">Tracking and event timeline</a></p>
+</section>

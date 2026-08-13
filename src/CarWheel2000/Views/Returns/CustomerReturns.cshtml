@@ -1,0 +1,18 @@
+@model CustomerReturnPageVm
+@{
+    ViewData["Title"] = "Returns";
+}
+<div class="page-heading"><div><p class="eyebrow">CUSTOMER ACCOUNT</p><h1>Returns</h1></div><span>@Model.Returns.Count cases</span></div>
+<div class="two-column">
+    <section class="panel">
+        <h2>Request a return</h2>
+        <form method="post" action="/returns/create" class="stack">@Html.AntiForgeryToken()
+            <label>Order<select name="OrderId">@foreach (var order in Model.Orders) { <option value="@order.Id">@order.Id · @order.DisplayStatus · €@order.Total.ToString("0.00")</option> }</select></label>
+            <label>Reason<textarea name="Reason" rows="5" required></textarea></label>
+            <button>Open return case</button>
+        </form>
+    </section>
+    <section>
+        @foreach (var item in Model.Returns) { <article class="record"><div><p class="sku">@item.Id</p><h2>@item.OrderId</h2><p>@item.Reason</p></div><div><span class="status">@item.Status</span><p>Refund €@item.Refund.ToString("0.00")</p></div></article> }
+    </section>
+</div>

@@ -1,0 +1,28 @@
+@model IReadOnlyList<CustomerVehicleVm>
+@{
+    ViewData["Title"] = "My garage";
+}
+<div class="page-heading"><div><p class="eyebrow">CUSTOMER ACCOUNT</p><h1>My garage</h1></div><span>@Model.Count vehicles</span></div>
+<div class="two-column">
+    <section>
+        @foreach (var vehicle in Model)
+        {
+            <article class="record vehicle-record">
+                <div><p class="sku">@vehicle.Nickname</p><h2>@vehicle.DisplayName</h2><p>@vehicle.BoltPattern · prefers @vehicle.PreferredDiameter-inch wheels</p></div>
+                <form method="post" action="/garage/@vehicle.Id/delete">@Html.AntiForgeryToken()<button class="danger small">Remove</button></form>
+            </article>
+        }
+    </section>
+    <section class="panel">
+        <p class="eyebrow">ADD VEHICLE</p><h2>Garage record</h2>
+        <form method="post" action="/garage/add" class="stack">@Html.AntiForgeryToken()
+            <label>Nickname<input name="Nickname" placeholder="Weekend car" required /></label>
+            <label>Make<input name="Make" placeholder="BMW" required /></label>
+            <label>Model<input name="Model" placeholder="Series 2" required /></label>
+            <label>Year<input type="number" name="VehicleYear" value="2020" min="1980" max="2035" /></label>
+            <label>Bolt pattern<input name="BoltPattern" value="5x120" required /></label>
+            <label>Preferred diameter<input type="number" name="PreferredDiameter" value="18" min="13" max="24" /></label>
+            <button>Save vehicle</button>
+        </form>
+    </section>
+</div>

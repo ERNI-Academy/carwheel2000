@@ -1,0 +1,302 @@
+@using CarWheel2000.Legacy
+@model CarWheel2000.Controllers.BackOfficeController.BackOfficePageVm
+@{
+    ViewData["Title"] = Model.Title;
+    var columns = Model.Rows.SelectMany(x => x.Select(p => p.Key)).Distinct(StringComparer.OrdinalIgnoreCase).Take(12).ToList();
+    var secondaryColumns = Model.SecondaryRows.SelectMany(x => x.Select(p => p.Key)).Distinct(StringComparer.OrdinalIgnoreCase).Take(10).ToList();
+    string Show(object? value) => value switch
+    {
+        null => "—",
+        List<LegacyDataBag> list => $"{list.Count} records",
+        List<string> list => string.Join("; ", list),
+        long cents when cents > 1000000 => cents.ToString("N0"),
+        _ => Convert.ToString(value) ?? "—"
+    };
+}
+
+<div class="hero compact">
+    <div>
+        <p class="eyebrow">Legacy staff workstation / @Model.Role</p>
+        <h1>@Model.Title</h1>
+        <p>Operator @Model.Operator · rendered @Model.GeneratedUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</p>
+    </div>
+    <div class="actions">
+        <a class="button secondary" href="/backoffice">Dashboard</a>
+        @if (Model.Role == "Support")
+        {
+            <a class="button secondary" href="/backoffice/orders">Orders</a>
+            <a class="button secondary" href="/backoffice/cases">Cases</a>
+            <a class="button secondary" href="/backoffice/diagnostics">Diagnostics</a>
+        }
+        @if (Model.Role == "Warehouse")
+        {
+            <a class="button secondary" href="/backoffice/stock">Stock</a>
+            <a class="button secondary" href="/backoffice/transfers">Transfers</a>
+            <a class="button secondary" href="/backoffice/purchase-orders">Purchasing</a>
+            <a class="button secondary" href="/backoffice/cycle-counts">Counts</a>
+        }
+    </div>
+</div>
+
+@if (Model.Messages.Count > 0)
+{
+    <section class="panel warning-panel">
+        <h2>Operator warnings</h2>
+        <ul>
+        @foreach (var warning in Model.Messages) { <li>@warning</li> }
+        </ul>
+    </section>
+}
+
+@if (Model.Summary != null)
+{
+    <section class="panel">
+        <h2>Header record</h2>
+        <div class="stat-grid">
+        @foreach (var pair in Model.Summary.Where(x => x.Value is not List<LegacyDataBag> && x.Value is not LegacyDataBag).Take(24))
+        {
+            <div class="stat"><span>@pair.Key</span><strong>@Show(pair.Value)</strong></div>
+        }
+        </div>
+    </section>
+}
+
+@if (Model.Mode == "orders")
+{
+    <section class="panel">
+        <h2>Search order ledger</h2>
+        <form method="get" action="/backoffice/orders" class="form-row">
+            <label>Order, reservation, email or payment <input name="q" value="@Model.Query" /></label>
+            <label>Status
+                <select name="status">
+                    <option value="">All</option>
+                    @foreach (var state in new[] { "PAID", "SHIPPED", "EMAIL_ERROR", "CANCELLED" }) { <option value="@state" selected="@(Model.Status == state)">@state</option> }
+                </select>
+            </label>
+            <button>Search</button>
+            <a class="button secondary" href="/backoffice/orders/export">Download 30-day ledger</a>
+        </form>
+    </section>
+}
+
+@if (Model.Mode == "stock")
+{
+    <section class="panel">
+        <h2>Find inventory</h2>
+        <form method="get" action="/backoffice/stock" class="form-row">
+            <label>SKU or description <input name="q" value="@Model.Query" /></label>
+            <label>Warehouse <input name="warehouseId" type="number" min="1" max="3" value="@Model.WarehouseId" /></label>
+            <label><input name="problems" type="checkbox" value="true" checked="@Model.OnlyProblems" /> Problems only</label>
+            <button>Reconcile view</button>
+        </form>
+    </section>
+}
+
+@if (Model.Mode == "transfers")
+{
+    <section class="panel two-column">
+        <div>
+            <h2>Create transfer</h2>
+            <form method="post" action="/backoffice/transfers/create" class="stacked-form">
+                @Html.AntiForgeryToken()
+                <label>From warehouse <input name="FromWarehouseId" type="number" min="1" max="3" value="1" /></label>
+                <label>To warehouse <input name="ToWarehouseId" type="number" min="1" max="3" value="2" /></label>
+                <label>Wheel SKU <input name="Sku" value="CW-17-007" /></label>
+                <label>Quantity <input name="Quantity" type="number" min="1" max="100" value="2" /></label>
+                <label>Notes <input name="Notes" value="Manual store replenishment" /></label>
+                <button>Create draft</button>
+            </form>
+        </div>
+        <div>
+            <h2>Old transfer rules</h2>
+            <p>Draft transfers do not reserve inventory. Dispatch decrements the source immediately; receipt increments the destination later.</p>
+            <p>This screen and the supplier sync use different definitions of available stock.</p>
+        </div>
+    </section>
+}
+
+@if (Model.Mode == "transfer" && Model.Summary != null)
+{
+    <section class="panel two-column">
+        <div>
+            <h2>Add line</h2>
+            <form method="post" action="/backoffice/transfers/@Model.Reference/lines" class="stacked-form">
+                @Html.AntiForgeryToken()
+                <label>Wheel SKU <input name="Sku" value="CW-16-001" /></label>
+                <label>Quantity <input name="Quantity" type="number" min="1" value="1" /></label>
+                <button>Add to draft</button>
+            </form>
+        </div>
+        <div>
+            <h2>Workflow</h2>
+            <form method="post" action="/backoffice/transfers/@Model.Reference/dispatch" class="inline">@Html.AntiForgeryToken()<button>Dispatch</button></form>
+            <form method="post" action="/backoffice/transfers/@Model.Reference/receive" class="inline">@Html.AntiForgeryToken()<button>Receive</button></form>
+            <form method="post" action="/backoffice/transfers/@Model.Reference/cancel" class="inline">@Html.AntiForgeryToken()<input name="reason" value="Entered in error" /><button>Cancel</button></form>
+        </div>
+    </section>
+}
+
+@if (Model.Mode == "purchase-orders")
+{
+    <section class="panel">
+        <h2>New purchase order</h2>
+        <form method="post" action="/backoffice/purchase-orders/create" class="form-row">
+            @Html.AntiForgeryToken()
+            <label>Supplier <input name="SupplierCode" value="EURO-RIM" /></label>
+            <label>Warehouse <input name="WarehouseId" type="number" min="1" max="3" value="1" /></label>
+            <label>Wheel SKU <input name="Sku" value="CW-17-007" /></label>
+            <label>Quantity <input name="Quantity" type="number" min="1" value="12" /></label>
+            <label>Unit cost cents <input name="UnitCostCents" type="number" min="100" value="9000" /></label>
+            <input name="Notes" type="hidden" value="Entered through web back office" />
+            <button>Create order</button>
+        </form>
+    </section>
+}
+
+@if (Model.Mode == "purchase-order")
+{
+    <section class="panel two-column">
+        <div>
+            <h2>Add order line</h2>
+            <form method="post" action="/backoffice/purchase-orders/@Model.Reference/lines" class="stacked-form">
+                @Html.AntiForgeryToken()
+                <label>Wheel SKU <input name="Sku" value="CW-18-003" /></label>
+                <label>Quantity <input name="Quantity" type="number" value="4" /></label>
+                <label>Unit cost cents <input name="UnitCostCents" type="number" value="9500" /></label>
+                <button>Add line</button>
+            </form>
+        </div>
+        <div>
+            <h2>Post receipt</h2>
+            <form method="post" action="/backoffice/purchase-orders/@Model.Reference/receive" class="stacked-form">
+                @Html.AntiForgeryToken()
+                <label>Line ID <input name="LineId" type="number" /></label>
+                <label>Received quantity <input name="Quantity" type="number" value="1" /></label>
+                <button>Receive stock</button>
+            </form>
+        </div>
+    </section>
+}
+
+@if (Model.Mode == "cycle-counts")
+{
+    <section class="panel">
+        <h2>Enter physical count</h2>
+        <form method="post" action="/backoffice/cycle-counts" class="form-row">
+            @Html.AntiForgeryToken()
+            <label>Warehouse <input name="WarehouseId" type="number" min="1" max="3" value="1" /></label>
+            <label>Wheel SKU <input name="Sku" value="CW-17-007" /></label>
+            <label>Counted units <input name="CountedQty" type="number" min="0" value="10" /></label>
+            <label>Comment <input name="Comment" value="Weekly aisle count" /></label>
+            <label><input name="AutoAdjust" type="checkbox" value="true" /> Post variance immediately</label>
+            <button>Save count</button>
+        </form>
+    </section>
+}
+
+@if (Model.Mode == "cases")
+{
+    <section class="panel">
+        <h2>Open an operations case</h2>
+        <form method="post" action="/backoffice/cases/create" class="form-row">
+            @Html.AntiForgeryToken()
+            <label>Type <select name="CaseType"><option>ORDER</option><option>STOCK</option><option>PAYMENT</option><option>CUSTOMER</option><option>OTHER</option></select></label>
+            <label>Reference <input name="Reference" value="ORD-50005" /></label>
+            <label>Priority <select name="Priority"><option>NORMAL</option><option>HIGH</option><option>URGENT</option><option>LOW</option></select></label>
+            <label>Owner <input name="Owner" value="support" /></label>
+            <label>Summary <input name="Summary" value="Customer contacted support" /></label>
+            <button>Create case</button>
+        </form>
+    </section>
+}
+
+@if (Model.Mode == "case")
+{
+    <section class="panel two-column">
+        <div>
+            <h2>Add case note</h2>
+            <form method="post" action="/backoffice/cases/@Model.Reference/notes" class="stacked-form">
+                @Html.AntiForgeryToken()
+                <label>Note <textarea name="body" rows="4"></textarea></label>
+                <button>Add note</button>
+            </form>
+        </div>
+        <div>
+            <h2>Change state</h2>
+            <form method="post" action="/backoffice/cases/@Model.Reference/state" class="stacked-form">
+                @Html.AntiForgeryToken()
+                <label>State <select name="state"><option>OPEN</option><option>WAITING</option><option>ESCALATED</option><option>CLOSED</option><option>CANCELLED</option></select></label>
+                <label>Owner <input name="owner" value="support" /></label>
+                <button>Update case</button>
+            </form>
+        </div>
+    </section>
+}
+
+@if (Model.Mode == "diagnostics")
+{
+    <section class="panel two-column">
+        <div>
+            <h2>Database support bundle</h2>
+            <p>The snapshot contains table counts, compatibility checks, feature flags and last job results.</p>
+            <a class="button" href="/backoffice/diagnostics/snapshot.txt">Download snapshot</a>
+        </div>
+        <div>
+            <h2>Manual nightly close</h2>
+            <form method="post" action="/backoffice/nightly-close">@Html.AntiForgeryToken()<input type="hidden" name="dryRun" value="true" /><button>Preview only</button></form>
+            <form method="post" action="/backoffice/nightly-close">@Html.AntiForgeryToken()<input type="hidden" name="dryRun" value="false" /><button>Execute close</button></form>
+        </div>
+    </section>
+}
+
+<section class="panel table-panel">
+    <h2>@(Model.Mode == "dashboard" ? "Active work" : "Results") <span class="muted">@Model.Rows.Count rows</span></h2>
+    @if (Model.Rows.Count == 0)
+    {
+        <p>No records matched.</p>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table>
+                <thead><tr>@foreach (var column in columns) { <th>@column</th> }</tr></thead>
+                <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                    @foreach (var column in columns)
+                    {
+                        var value = row[column];
+                        <td>
+                            @if (column == "Id" && value != null && Model.Mode == "orders") { <a href="/backoffice/orders/@value/dossier">@value</a> }
+                            else if (column == "Id" && value != null && Model.Mode == "transfers") { <a href="/backoffice/transfers/@value">@value</a> }
+                            else if (column == "Id" && value != null && Model.Mode == "purchase-orders") { <a href="/backoffice/purchase-orders/@value">@value</a> }
+                            else if (column == "Id" && value != null && Model.Mode is "cases" or "dashboard") { <a href="/backoffice/cases/@value">@value</a> }
+                            else { @Show(value) }
+                        </td>
+                    }
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@if (Model.SecondaryRows.Count > 0)
+{
+    <section class="panel table-panel">
+        <h2>Related records <span class="muted">@Model.SecondaryRows.Count rows</span></h2>
+        <div class="table-scroll">
+            <table>
+                <thead><tr>@foreach (var column in secondaryColumns) { <th>@column</th> }</tr></thead>
+                <tbody>
+                @foreach (var row in Model.SecondaryRows)
+                {
+                    <tr>@foreach (var column in secondaryColumns) { <td>@Show(row[column])</td> }</tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}

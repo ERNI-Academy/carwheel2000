@@ -1,0 +1,15 @@
+@model CarWheel2000.RegionalModules.RegionalModulePageVm
+@{
+    ViewData["Title"] = Model.Title;
+    var columns = Model.Rows.SelectMany(x => x.Select(p => p.Key)).Distinct(StringComparer.OrdinalIgnoreCase).Take(14).ToList();
+}
+<div class="page-heading"><div><p class="eyebrow">Cross-module evidence</p><h1>@Model.Title</h1></div><a class="button secondary" href="/legacy/modules">Modules</a></div>
+<section class="panel">
+    <form method="get" class="form-row"><label>Module code <input name="code" value="@Model.Code" /></label><label>Rows <input name="take" type="number" min="1" max="500" value="200" /></label><button>Filter</button></form>
+</section>
+<section class="panel table-panel">
+    <h2>Entries <span class="muted">@Model.Rows.Count rows</span></h2>
+    <div class="table-scroll"><table><thead><tr>@foreach (var column in columns) { <th>@column</th> }</tr></thead><tbody>
+    @foreach (var row in Model.Rows) { <tr>@foreach (var column in columns) { <td>@row[column]</td> }</tr> }
+    </tbody></table></div>
+</section>

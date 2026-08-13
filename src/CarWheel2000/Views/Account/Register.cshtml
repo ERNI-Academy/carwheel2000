@@ -1,0 +1,19 @@
+@model RegisterVm
+@{
+    ViewData["Title"] = "Create account";
+}
+<section class="panel narrow">
+    <p class="eyebrow">CUSTOMER REGISTRATION</p>
+    <h1>Create account</h1>
+    <p class="muted">Register to save vehicles, reserve wheels, and manage your orders.</p>
+    @if (Model.Error != null) { <div class="notice bad">@Model.Error</div> }
+    <form method="post" action="/account/register" class="stack">
+        <label>Full name<input name="DisplayName" value="@Model.DisplayName" /></label>
+        <label>Username<input name="UserName" value="@Model.UserName" /></label>
+        <label>Email<input name="Email" value="@Model.Email" /></label>
+        <label>Password<input name="Password" type="password" /></label>
+        <label>Confirm password<input name="ConfirmPassword" type="password" /></label>
+        <button>Create account</button>
+    </form>
+    <p class="account-switch">Already registered? <a href="/account/login">Log in</a>.</p>
+</section>

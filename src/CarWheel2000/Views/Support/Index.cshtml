@@ -1,0 +1,11 @@
+@model IReadOnlyList<SupportOrderVm>
+@{
+    ViewData["Title"] = "Support console";
+}
+<div class="page-heading"><div><p class="eyebrow">INTERNAL · CUSTOMER CARE</p><h1>Order investigation</h1></div><span>@Model.Count orders</span></div>
+<div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Placed</th><th>Payment</th><th>Order status</th><th>Notification</th><th></th></tr></thead><tbody>
+@foreach (var order in Model)
+{
+    <tr><td><a href="/orders/@order.Id">@order.Id</a><br /><a href="/support/orders/@order.Id/notes"><small>case notes</small></a></td><td>@order.Customer<br /><small>@order.CustomerEmail</small></td><td>@order.CreatedUtc.ToLocalTime().ToString("g")</td><td>@order.PaymentStatus</td><td>@order.Status</td><td>@order.NotificationStatus</td><td><form method="post" action="/support/orders/@order.Id/retry-notification">@Html.AntiForgeryToken()<button class="small">Retry message</button></form></td></tr>
+}
+</tbody></table></div>

@@ -1,0 +1,12 @@
+@model IReadOnlyList<SupportNoteVm>
+@{
+    ViewData["Title"] = "Order case notes";
+    var orderId = Convert.ToString(ViewBag.OrderId);
+}
+<div class="page-heading"><div><p class="eyebrow">SUPPORT CASE · @orderId</p><h1>Case notes</h1></div><a class="button secondary" href="/support">Back to orders</a></div>
+<div class="two-column">
+    <section>
+        @foreach (var note in Model) { <article class="record note-record"><div><p class="sku">@note.Visibility · @note.CreatedUtc.ToLocalTime().ToString("g")</p><h2>@note.Author</h2><p>@note.Note</p></div></article> }
+    </section>
+    <section class="panel"><h2>Add case note</h2><form method="post" action="/support/orders/@orderId/notes" class="stack">@Html.AntiForgeryToken()<label>Visibility<select name="Visibility"><option value="INTERNAL">Internal only</option><option value="CUSTOMER">Customer visible</option></select></label><label>Note<textarea name="Note" rows="7" required></textarea></label><button>Save note</button></form></section>
+</div>

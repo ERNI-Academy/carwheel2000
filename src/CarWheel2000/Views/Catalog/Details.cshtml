@@ -1,0 +1,26 @@
+@model CatalogItem
+@{
+    ViewData["Title"] = Model.Brand + " " + Model.Model;
+}
+<a class="back" href="/catalog">← Back to catalog</a>
+<section class="product-detail">
+    <div class="wheel-art large"><span>@Model.Diameter″</span></div>
+    <div>
+        <p class="sku">@Model.Sku</p><h1>@Model.Brand @Model.Model</h1>
+        <p>@Model.Description</p>
+        <dl><dt>Size</dt><dd>@Model.Width.ToString("0.0")J × @Model.Diameter</dd><dt>Bolt pattern</dt><dd>@Model.BoltPattern</dd><dt>Known fitment</dt><dd>@Model.Fitment</dd><dt>Network availability</dt><dd>@Model.Available</dd></dl>
+        <p class="price">€@Model.Price.ToString("0.00") each</p>
+        @if (User.IsInRole("Customer"))
+        {
+            <p><a class="button secondary" href="/quote/@Model.Sku">Calculate delivered price</a></p>
+            <form method="post" action="/reservations/create" class="reserve-box">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Sku" value="@Model.Sku" />
+                <label>Depot<select name="WarehouseId"><option value="1">Barcelona Central</option><option value="2">Madrid North</option><option value="3">Valencia Depot</option></select></label>
+                <label>Quantity<input type="number" name="Quantity" value="4" min="1" max="8" /></label>
+                <button>Reserve stock</button>
+            </form>
+        }
+        else if (User.Identity?.IsAuthenticated != true) { <p><a href="/account/login?returnUrl=/catalog/@Model.Sku">Log in as a customer to reserve stock.</a></p> }
+    </div>
+</section>

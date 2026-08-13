@@ -1,0 +1,13 @@
+{
+  "profiles": {
+    "CarWheel2000": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "catalog",
+      "applicationUrl": "http://localhost:8080",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

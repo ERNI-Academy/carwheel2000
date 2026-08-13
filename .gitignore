@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+.idea/
+.vscode/
+data/
+*.db
+*.db-shm
+*.db-wal
+TestResults/
+docs/100000002GUIDE_123.md

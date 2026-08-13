@@ -1,0 +1,17 @@
+@model LoginVm
+@{
+    ViewData["Title"] = "Log in";
+}
+<section class="panel narrow">
+    <p class="eyebrow">STAFF &amp; CUSTOMER ACCESS</p>
+    <h1>Log in</h1>
+    @if (Model.Error != null) { <div class="notice bad">@Model.Error</div> }
+    <form method="post" action="/account/login" class="stack">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="ReturnUrl" />
+        <label>Username<input asp-for="UserName" autocomplete="username" required /></label>
+        <label>Password<input asp-for="Password" type="password" autocomplete="current-password" required /></label>
+        <button>Log in</button>
+    </form>
+    <p class="account-switch">New to CarWheel 2000? <a href="/account/register">Create a customer account</a>.</p>
+</section>

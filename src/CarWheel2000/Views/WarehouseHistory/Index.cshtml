@@ -1,0 +1,9 @@
+@model WarehouseHistoryPageVm
+@{
+    ViewData["Title"] = "Warehouse history";
+}
+<div class="page-heading"><div><p class="eyebrow">INTERNAL · TRACE FILES</p><h1>Warehouse history</h1></div><a class="button secondary" href="/warehouse">Current stock</a></div>
+<h2>Stock movements</h2>
+<div class="table-wrap"><table><thead><tr><th>Time</th><th>SKU</th><th>Depot</th><th>Type</th><th>Quantity/value</th><th>Reference</th><th>Operator</th></tr></thead><tbody>@foreach (var row in Model.StockMovements) { <tr><td>@row.CreatedUtc.ToLocalTime().ToString("g")</td><td>@row.Sku</td><td>@row.Warehouse</td><td>@row.MovementType</td><td>@row.Quantity</td><td>@row.Reference</td><td>@row.Operator</td></tr> }</tbody></table></div>
+<h2 class="section-title">Supplier snapshots</h2>
+<div class="table-wrap"><table><thead><tr><th>Captured</th><th>SKU</th><th>Depot</th><th>Available units</th><th>Source</th></tr></thead><tbody>@foreach (var row in Model.SupplierSnapshots) { <tr><td>@row.CapturedUtc.ToLocalTime().ToString("g")</td><td>@row.Sku</td><td>@row.Warehouse</td><td>@row.AvailableUnits</td><td>@row.Source</td></tr> }</tbody></table></div>

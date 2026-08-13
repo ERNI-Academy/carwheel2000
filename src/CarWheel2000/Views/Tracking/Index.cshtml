@@ -1,0 +1,19 @@
+@model TrackingPageVm
+@{
+    ViewData["Title"] = "Tracking " + Model.OrderId;
+}
+<div class="page-heading"><div><p class="eyebrow">ORDER · @Model.OrderId</p><h1>Tracking &amp; timeline</h1></div><a class="button secondary" href="/orders/@Model.OrderId">Order details</a></div>
+@if (Model.Shipment == null)
+{
+    <div class="notice bad">No shipment booking is attached to this order.</div>
+}
+else
+{
+    <section class="panel"><dl><dt>Carrier</dt><dd>@Model.Shipment.Carrier</dd><dt>Tracking code</dt><dd><code>@Model.Shipment.TrackingCode</code></dd><dt>Status</dt><dd>@Model.Shipment.Status</dd><dt>Estimated</dt><dd>@Model.Shipment.EstimatedUtc.ToLocalTime().ToString("D")</dd></dl></section>
+}
+<section class="timeline">
+@foreach (var item in Model.Timeline.Events)
+{
+    <article><time>@item.OccurredUtc.ToLocalTime().ToString("g")</time><div><p class="sku">@item.Kind · @item.Source</p><p>@item.Description</p></div></article>
+}
+</section>

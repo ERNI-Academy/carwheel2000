@@ -1,0 +1,57 @@
+@using CarWheel2000.Legacy
+@model CarWheel2000.RegionalModules.RegionalModulePageVm
+@{
+    ViewData["Title"] = Model.Title;
+    var columns = Model.Rows.SelectMany(x => x.Select(p => p.Key)).Distinct(StringComparer.OrdinalIgnoreCase).Take(14).ToList();
+    string Show(object? value) => value == null ? "—" : Convert.ToString(value) ?? "—";
+}
+<a class="back" href="/legacy/modules">← Regional module estate</a>
+<div class="hero compact">
+    <div><p class="eyebrow">@Model.Region / @Model.Area</p><h1>@Model.Title</h1><p>@Model.Code · @Model.Operations.Count actions visible to @Model.Role</p></div>
+    <div class="actions"><a class="button secondary" href="/legacy/modules/@Model.Code/export">CSV export</a><a class="button secondary" href="/legacy/modules/@Model.Code?refresh=true">Refresh dashboard</a></div>
+</div>
+@if (Model.Summary != null)
+{
+    <section class="panel"><h2>Module control totals</h2><div class="stat-grid">
+        @foreach (var item in Model.Summary.Take(20)) { <div class="stat"><span>@item.Key</span><strong>@Show(item.Value)</strong></div> }
+    </div></section>
+}
+<section class="panel">
+    <h2>Record search</h2>
+    <form method="get" action="/legacy/modules/@Model.Code" class="form-row">
+        <label>Reference, SKU, customer or payload <input name="q" value="@Model.Query" /></label>
+        <label>Status <input name="status" value="@Model.Status" /></label>
+        <label>Rows <input name="take" type="number" min="1" max="500" value="50" /></label>
+        <button>Search</button>
+    </form>
+</section>
+<section class="panel">
+    <h2>Operations</h2>
+    <div class="operation-grid">
+    @foreach (var operation in Model.Operations)
+    {
+        <form method="post" action="/legacy/modules/@Model.Code/run/@operation.Code" class="operation-card">
+            @Html.AntiForgeryToken()
+            <h3>@operation.Caption</h3>
+            <p>@operation.Hint</p>
+            <label>Reference <input name="reference" value="OPS-@DateTime.UtcNow.ToString("MMddHHmm")" /></label>
+            <label>SKU <input name="sku" value="CW-17-007" /></label>
+            <label>Warehouse <input name="warehouseId" type="number" min="1" max="3" value="1" /></label>
+            <label>Quantity <input name="quantity" type="number" value="4" /></label>
+            <label>Amount cents <input name="amountCents" type="number" value="25000" /></label>
+            <label>Status/note <input name="note" value="Manual @operation.Code from staff console" /></label>
+            <button class="@(operation.Dangerous ? "danger" : "")">@operation.Caption</button>
+        </form>
+    }
+    </div>
+</section>
+<section class="panel table-panel">
+    <h2>Module records <span class="muted">@Model.Rows.Count rows</span></h2>
+    @if (Model.Rows.Count == 0) { <p class="empty">This module has no matching records yet. Execute an operation to create its first journal record.</p> }
+    else
+    {
+        <div class="table-scroll"><table><thead><tr>@foreach (var column in columns) { <th>@column</th> }</tr></thead><tbody>
+        @foreach (var row in Model.Rows) { <tr>@foreach (var column in columns) { <td>@Show(row[column])</td> }</tr> }
+        </tbody></table></div>
+    }
+</section>

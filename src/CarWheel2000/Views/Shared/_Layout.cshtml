@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - CarWheel 2000</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<header>
+    <a class="brand" href="/">CARWHEEL <span>2000</span></a>
+    <nav>
+        <a href="/catalog">Catalog</a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            @if (User.IsInRole("Customer")) { <a href="/reservations">Reservations</a><a href="/garage">Garage</a><a href="/returns">Returns</a> }
+            @if (User.IsInRole("Support")) { <a href="/support">Support</a><a href="/backoffice">Back office</a><a href="/legacy/modules">Regional</a><a href="/reports">Reports</a><a href="/support/system">System</a> }
+            @if (User.IsInRole("Warehouse")) { <a href="/warehouse">Warehouse</a><a href="/backoffice">Back office</a><a href="/legacy/modules">Regional</a><a href="/warehouse/history">History</a><a href="/reports">Reports</a> }
+            <span class="signed-in">@User.Identity.Name</span>
+            <form method="post" action="/account/logout" class="inline">@Html.AntiForgeryToken()<button class="link-button">Log out</button></form>
+        }
+        else
+        {
+            <a href="/account/login">Log in</a>
+            <a href="/account/register">Register</a>
+        }
+    </nav>
+</header>
+<main>
+    @if (TempData["Message"] is string message) { <div class="notice good">@message</div> }
+    @if (TempData["Error"] is string error) { <div class="notice bad">@error</div> }
+    @RenderBody()
+</main>
+<footer>CarWheel 2000 · Commerce and operations</footer>
+</body>
+</html>

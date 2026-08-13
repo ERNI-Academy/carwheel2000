@@ -1,0 +1,8 @@
+@model LegacySystemInfoVm
+@{
+    ViewData["Title"] = "Legacy system status";
+}
+<div class="page-heading"><div><p class="eyebrow">INTERNAL · DIAGNOSTICS</p><h1>Legacy system status</h1></div><span>Read only</span></div>
+<section class="panel"><dl><dt>Database</dt><dd><code>@Model.DatabasePath</code></dd><dt>Catalog cache age</dt><dd>@Model.CatalogCacheAgeSeconds seconds</dd><dt>Notification queue</dt><dd>@Model.NotificationQueueDepth entries</dd><dt>Reservation thread</dt><dd>@(Model.ReservationThreadAlive ? "Running" : "Stopped")</dd><dt>Notification thread</dt><dd>@(Model.NotificationThreadAlive ? "Running" : "Stopped")</dd></dl></section>
+<h2 class="section-title">Feature switches</h2>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Value</th><th>Changed</th><th>Comment</th></tr></thead><tbody>@foreach (var flag in Model.Flags) { <tr><td><code>@flag.Key</code></td><td>@flag.Value</td><td>@flag.ChangedUtc.ToLocalTime().ToString("d")</td><td>@flag.Comment</td></tr> }</tbody></table></div>

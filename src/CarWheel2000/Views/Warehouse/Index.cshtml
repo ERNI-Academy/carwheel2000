@@ -1,0 +1,11 @@
+@model IReadOnlyList<WarehouseStockVm>
+@{
+    ViewData["Title"] = "Warehouse";
+}
+<div class="page-heading"><div><p class="eyebrow">INTERNAL · INVENTORY CONTROL</p><h1>Warehouse stock</h1></div><span>@Model.Count stock lines</span></div>
+<div class="table-wrap"><table><thead><tr><th>Depot</th><th>SKU / wheel</th><th>On hand</th><th>Reserved</th><th>Available</th><th>Manual adjustment</th><th>Supplier</th></tr></thead><tbody>
+@foreach (var row in Model)
+{
+    <tr><td>@row.Warehouse</td><td><strong>@row.Sku</strong><br /><small>@row.Wheel</small></td><td>@row.OnHand</td><td>@row.Reserved</td><td>@row.Available</td><td><form method="post" action="/warehouse/adjust" class="compact">@Html.AntiForgeryToken()<input type="hidden" name="Sku" value="@row.Sku" /><input type="hidden" name="WarehouseId" value="@row.WarehouseId" /><input type="number" name="Delta" value="1" min="-100" max="100" /><input type="hidden" name="Reason" value="Dashboard adjustment" /><button class="small">Apply</button></form></td><td><form method="post" action="/warehouse/supplier-sync">@Html.AntiForgeryToken()<input type="hidden" name="Sku" value="@row.Sku" /><input type="hidden" name="WarehouseId" value="@row.WarehouseId" /><button class="small secondary">Sync</button></form></td></tr>
+}
+</tbody></table></div>

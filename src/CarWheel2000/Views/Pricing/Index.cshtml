@@ -1,0 +1,32 @@
+@model QuotePageVm
+@{
+    ViewData["Title"] = "Delivered price quote";
+}
+<div class="two-column">
+    <section class="panel">
+        <p class="eyebrow">LEGACY PRICE DESK</p><h1>Delivered quote</h1>
+        @if (Model.Error != null) { <div class="notice bad">@Model.Error</div> }
+        <form method="post" action="/quote" class="stack">@Html.AntiForgeryToken()
+            <label>Wheel SKU<input name="Sku" value="@Model.Request.Sku" required /></label>
+            <label>Quantity<input type="number" name="Quantity" value="@Model.Request.Quantity" min="1" max="20" /></label>
+            <label>Coupon<select name="CouponCode"><option value="">No coupon</option>@foreach (var coupon in Model.Coupons) { <option value="@coupon.Code">@coupon.Code — @coupon.Description @(coupon.Active ? "" : "(inactive)")</option> }</select></label>
+            <label>Delivery postcode<input name="Postcode" value="@Model.Request.Postcode" required /></label>
+            <button>Calculate and save quote</button>
+        </form>
+    </section>
+    <section class="panel quote-result">
+        @if (Model.Quote == null) { <p class="muted">Enter a quantity, coupon, and postcode to run the old price desk calculation.</p> }
+        else
+        {
+            <p class="sku">@Model.Quote.QuoteId</p><h2>@Model.Quote.WheelName × @Model.Quote.Quantity</h2>
+            <div class="line"><span>Unit price</span><span>€@Model.Quote.UnitPrice.ToString("0.00")</span></div>
+            <div class="line"><span>Subtotal</span><span>€@Model.Quote.Subtotal.ToString("0.00")</span></div>
+            <div class="line"><span>Discount</span><span>−€@Model.Quote.Discount.ToString("0.00")</span></div>
+            <div class="line"><span>Shipping</span><span>€@Model.Quote.Shipping.ToString("0.00")</span></div>
+            <div class="line"><span>Tax</span><span>€@Model.Quote.Tax.ToString("0.00")</span></div>
+            <div class="line total"><span>Total</span><strong>€@Model.Quote.Total.ToString("0.00")</strong></div>
+            <ul>@foreach (var message in Model.Quote.Messages) { <li>@message</li> }</ul>
+            <p><a class="button" href="/catalog/@Model.Quote.Sku">Return to wheel</a></p>
+        }
+    </section>
+</div>

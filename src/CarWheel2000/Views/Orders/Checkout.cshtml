@@ -1,0 +1,15 @@
+@model ReservationVm
+@{
+    ViewData["Title"] = "Checkout";
+}
+<section class="panel narrow">
+    <p class="eyebrow">CHECKOUT · @Model.Id</p><h1>Confirm purchase</h1>
+    @foreach (var line in Model.Lines) { <div class="line"><span>@line.Name × @line.Quantity</span><span>€@((line.UnitPriceCents * line.Quantity) / 100m).ToString("0.00")</span></div> }
+    <div class="line total"><span>Total</span><strong>€@Model.Total.ToString("0.00")</strong></div>
+    <form method="post" action="/checkout/@Model.Id" class="stack">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="paymentToken" value="AUTHORIZED" />
+        <button>Pay and place order</button>
+    </form>
+    <p class="muted">Do not close the page while the legacy payment terminal is working.</p>
+</section>
